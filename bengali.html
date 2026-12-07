@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bengali News Portal</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#3a86ff">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; background: #0f1117; color: #e0e0e0; min-height: 100vh; }
+
+    nav {
+      background: #1a1d27; border-bottom: 2px solid #3a86ff;
+      padding: 0 24px; display: flex; align-items: center;
+      height: 56px; position: sticky; top: 0; z-index: 200; gap: 16px;
+    }
+    .nav-brand  { font-size: 1.1rem; font-weight: 700; color: #3a86ff; text-decoration: none; }
+    .nav-sep    { color: #444; }
+    .nav-region { font-size: 0.95rem; color: #aaa; }
+    .nav-subscribe {
+      margin-left: auto; background: #3a86ff; border: none; color: #fff;
+      padding: 6px 14px; border-radius: 6px; cursor: pointer;
+      font-size: 0.82rem; font-weight: 700; text-decoration: none;
+      display: flex; align-items: center; gap: 6px; transition: background 0.2s;
+    }
+    .nav-subscribe:hover { background: #2563eb; }
+
+    .tabbar {
+      background: #1a1d27; border-bottom: 1px solid #2a2d3a;
+      padding: 0 24px; display: flex; align-items: center; gap: 4px;
+      position: sticky; top: 56px; z-index: 100;
+    }
+    .tab-btn {
+      background: none; border: none; border-bottom: 3px solid transparent;
+      color: #888; padding: 14px 18px; font-size: 0.9rem; cursor: pointer;
+      transition: color 0.2s, border-color 0.2s; white-space: nowrap;
+    }
+    .tab-btn:hover  { color: #ccc; }
+    .tab-btn.active { color: #fff; font-weight: 600; border-bottom-color: #3a86ff; }
+
+    /* ── toolbar ── */
+    .toolbar-wrap {
+      background: #13151f; border-bottom: 1px solid #1e2130;
+      padding: 10px 24px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    }
+    .toolbar-label { font-size: 0.72rem; color: #555; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
+    .toolbar-group { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .toolbar-select {
+      background: #2a2d3a; border: 1px solid #3a3d4a; color: #e0e0e0;
+      padding: 6px 32px 6px 12px; border-radius: 8px; cursor: pointer;
+      font-size: 0.85rem; outline: none; appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23888' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 10px center;
+      transition: border-color 0.2s;
+    }
+    .toolbar-select:hover  { border-color: #3a86ff; }
+    .toolbar-select:focus  { border-color: #3a86ff; }
+
+    .toolbar-input {
+      background: #2a2d3a; border: 1px solid #3a3d4a; color: #e0e0e0;
+      padding: 6px 12px; border-radius: 8px; font-size: 0.85rem; outline: none;
+      width: 96px; -moz-appearance: textfield;
+    }
+    .toolbar-input::-webkit-outer-spin-button,
+    .toolbar-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .toolbar-input:focus { border-color: #3a86ff; }
+    .toolbar-input::placeholder { color: #555; }
+
+    .meta-info { font-size: 0.75rem; color: #555; margin-left: auto; }
+
+    .toolbar-search {
+      background: #2a2d3a; border: 1px solid #3a3d4a; color: #e0e0e0;
+      padding: 6px 12px 6px 34px; border-radius: 8px; font-size: 0.85rem; outline: none;
+      width: 200px; transition: border-color 0.2s, width 0.2s;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: 10px center;
+    }
+    .toolbar-search:focus { border-color: #3a86ff; width: 260px; }
+    .toolbar-search::placeholder { color: #555; }
+    .exclude-group {
+      display: flex; align-items: center; gap: 6px;
+      background: #2a2d3a; border: 1px solid #3a3d4a; border-radius: 8px;
+      padding: 4px 10px 4px 8px;
+    }
+    .exclude-group input[type="checkbox"] { accent-color: #3a86ff; cursor: pointer; }
+    .exclude-group label { font-size: 0.78rem; color: #888; cursor: pointer; white-space: nowrap; }
+    .exclude-input {
+      background: transparent; border: none; color: #e0e0e0; outline: none;
+      font-size: 0.82rem; width: 110px;
+    }
+    .exclude-input::placeholder { color: #555; }
+    .exclude-group.active { border-color: #3a86ff; }
+    .exclude-group.active label { color: #3a86ff; }
+    .export-btn {
+      background: #0a1a2a; border: 1px solid #3a86ff; color: #3a86ff;
+      padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; cursor: pointer;
+      white-space: nowrap; transition: all 0.2s;
+    }
+    .export-btn:hover { background: #12304a; color: #fff; }
+
+    .export-dropdown { position: relative; display: inline-block; }
+    .export-menu {
+      display: none; position: absolute; top: calc(100% + 4px); left: 0;
+      background: #0a1a2a; border: 1px solid #3a86ff; border-radius: 8px;
+      min-width: 170px; overflow: hidden; z-index: 50;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+    .export-menu.open { display: block; }
+    .export-menu button {
+      display: block; width: 100%; text-align: left; padding: 9px 14px;
+      background: none; border: none; color: #ddd; font-size: 0.82rem;
+      cursor: pointer; white-space: nowrap;
+    }
+    .export-menu button:hover { background: rgba(255,255,255,0.08); color: #3a86ff; }
+    .export-toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #1a1a1a; color: #fff; padding: 10px 20px; border-radius: 8px;
+      font-size: 0.85rem; border: 1px solid #3a86ff; opacity: 0; pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s; z-index: 9999;
+    }
+    .export-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .yt-open-btn {
+      background: none; border: 1px solid #3a3d4a; color: #aaa;
+      padding: 7px 14px; border-radius: 6px; cursor: pointer;
+      font-size: 0.82rem; text-decoration: none; display: inline-flex;
+      align-items: center; gap: 6px; transition: border-color 0.2s, color 0.2s;
+    }
+    .yt-open-btn:hover { border-color: #ff0000; color: #ff4444; }
+
+    /* ── panels ── */
+    .tab-panel { display: none; padding: 24px; }
+    .tab-panel.active { display: block; }
+    .section-label {
+      font-size: 0.78rem; font-weight: 600; color: #666;
+      text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 16px;
+    }
+
+    /* ── video grid ── */
+    .video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+    .video-card {
+      background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 10px;
+      overflow: hidden; cursor: pointer; transition: transform 0.2s, border-color 0.2s;
+    }
+    .video-card:hover { transform: translateY(-3px); border-color: #3a86ff; }
+    .video-card.hidden { display: none; }
+
+    .thumb-wrap { position: relative; width: 100%; padding-top: 56.25%; background: #111; }
+    .thumb-wrap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+    .rank-badge {
+      position: absolute; top: 7px; left: 7px;
+      background: #3a86ff; color: #fff; font-size: 0.7rem; font-weight: 700;
+      padding: 2px 7px; border-radius: 4px;
+    }
+    .live-badge {
+      position: absolute; top: 7px; left: 7px;
+      background: #e63946; color: #fff; font-size: 0.7rem; font-weight: 700;
+      padding: 2px 8px; border-radius: 4px; display: flex; align-items: center; gap: 4px;
+    }
+    .live-dot { width: 6px; height: 6px; background: #fff; border-radius: 50%; animation: pulse 1.2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+    .duration-badge {
+      position: absolute; bottom: 6px; right: 6px;
+      background: rgba(0,0,0,0.82); color: #fff; font-size: 0.7rem; font-weight: 600;
+      padding: 1px 5px; border-radius: 3px; letter-spacing: 0.02em;
+    }
+    .newtab-btn { position: absolute; top: 7px; right: 7px; z-index: 2; background: rgba(0,0,0,0.65); border: 1px solid rgba(255,255,255,0.25); color: #fff; width: 26px; height: 26px; border-radius: 4px; cursor: pointer; font-size: 0.82rem; line-height: 1; display: flex; align-items: center; justify-content: center; opacity: 0.6; transition: opacity 0.15s; padding: 0; }
+    .video-card:hover .newtab-btn { opacity: 1; }
+    @media (max-width: 768px) { .newtab-btn { opacity: 0.85; } }
+
+    .card-body    { padding: 11px; }
+    .card-channel { font-size: 0.72rem; color: #3a86ff; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 4px; }
+    .card-title   { font-size: 0.88rem; color: #e0e0e0; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 8px; }
+    .card-meta    { display: flex; justify-content: space-between; font-size: 0.74rem; color: #777; }
+    .card-views   { color: #aaa; font-weight: 600; }
+
+    .show-more-wrap { text-align: center; margin-top: 28px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .show-more-btn  { background: #2a2d3a; border: 1px solid #3a3d4a; color: #ccc; padding: 10px 32px; border-radius: 6px; cursor: pointer; font-size: 0.9rem; transition: all 0.2s; }
+    .show-more-btn:hover { background: #3a3d4a; color: #fff; }
+    .show-all-btn { background: #0a1a2a; border-color: #3a86ff; color: #3a86ff; }
+    .show-all-btn:hover { background: #12304a; color: #fff; }
+
+    .channel-row   { margin-bottom: 36px; }
+    .channel-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #2a2d3a; }
+    .channel-name  { font-size: 0.95rem; font-weight: 700; color: #fff; }
+    .channel-count { font-size: 0.75rem; color: #555; background: #2a2d3a; padding: 2px 8px; border-radius: 10px; }
+    .video-row { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; scrollbar-color: #3a3d4a transparent; }
+    .video-row::-webkit-scrollbar { height: 3px; }
+    .video-row::-webkit-scrollbar-thumb { background: #3a3d4a; border-radius: 2px; }
+    .video-row .video-card { flex: 0 0 210px; }
+    .video-row .card-channel { display: none; }
+
+    .live-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+
+    .empty-state { text-align: center; padding: 80px 20px; color: #444; }
+    .empty-state h3 { font-size: 1.1rem; margin-bottom: 8px; color: #555; }
+    .empty-state p  { font-size: 0.88rem; }
+
+    #toast {
+      position: fixed; bottom: 24px; right: 24px;
+      background: #1a1d27; border: 1px solid #3a3d4a; color: #e0e0e0;
+      padding: 12px 20px; border-radius: 8px; font-size: 0.88rem;
+      opacity: 0; transition: opacity 0.3s; z-index: 2000; pointer-events: none;
+    }
+    #toast.show { opacity: 1; }
+
+    /* ── modal ── */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 1000; align-items: center; justify-content: center; padding: 16px; }
+    .modal-overlay.open { display: flex; }
+    .modal-wrapper { position: relative; width: 100%; max-width: 900px; }
+    .modal-box { position: relative; width: 100%; background: #1a1d27; border-radius: 12px; overflow: hidden; box-shadow: 0 24px 80px rgba(0,0,0,0.6); }
+    .modal-close { position: absolute; top: 8px; left: 8px; right: auto; z-index: 20; background: rgba(0,0,0,0.75); border: 1px solid #555; color: #fff; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: 1rem; }
+    .modal-close:hover { background: #3a86ff; border-color: #3a86ff; }
+    .player-wrap { position: relative; width: 100%; padding-top: 56.25%; background: #000; }
+    #ytPlayerDiv { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+    .next-overlay { display: none; position: absolute; inset: 0; background: rgba(15,17,23,0.93); flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 24px; z-index: 10; }
+    .next-overlay.show { display: flex; }
+    .next-label   { font-size: 0.75rem; color: #888; text-transform: uppercase; letter-spacing: 0.08em; }
+    .next-thumb   { width: 180px; border-radius: 8px; }
+    .next-ch-name { font-size: 0.8rem; color: #3a86ff; font-weight: 700; text-transform: uppercase; }
+    .next-count   { font-size: 1.1rem; color: #aaa; }
+    .next-count span { color: #fff; font-weight: 700; font-size: 1.4rem; }
+    .next-cancel  { background: #2a2d3a; border: 1px solid #3a3d4a; color: #ccc; padding: 8px 24px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; }
+
+    .subscribe-bar { padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-top: 1px solid #2a2d3a; background: #13151f; flex-wrap: wrap; }
+    .subscribe-bar p { font-size: 0.85rem; color: #aaa; }
+    .sub-btn { background: #3a86ff; border: none; color: #fff; padding: 8px 20px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; font-weight: 700; text-decoration: none; }
+    .sub-btn:hover { background: #2563eb; }
+    .video-credit { font-size: 0.92rem; color: #f5c518; font-weight: 700; letter-spacing: 0.02em; }
+
+    /* ── By District / By Region ── */
+    .view-toggle { display: flex; gap: 8px; margin-bottom: 24px; }
+    .view-btn { background: #2a2d3a; border: 1px solid #3a3d4a; color: #888; padding: 7px 20px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; transition: all 0.2s; }
+    .view-btn.active { background: #0a1a2a; border-color: #3a86ff; color: #3a86ff; }
+    .view-btn:hover:not(.active) { color: #ccc; }
+
+    .district-tile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
+    .district-tile { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 10px; padding: 14px 10px; cursor: pointer; text-align: center; transition: transform 0.2s, border-color 0.2s; }
+    .district-tile:hover { transform: translateY(-3px); border-color: #3a86ff; }
+    .district-map-icon { width: 56px; height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; margin: 0 auto 8px; font-size: 0.85rem; font-weight: 800; color: #fff; letter-spacing: 0.5px; }
+    .district-tile-name  { font-size: 0.75rem; font-weight: 700; color: #e0e0e0; margin-bottom: 4px; line-height: 1.3; }
+    .district-tile-stats { font-size: 0.67rem; color: #666; }
+
+    .district-section { margin-bottom: 40px; }
+    .district-list-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #2a2d3a; }
+    .district-map-icon-sm { width: 38px; height: 26px; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 0.68rem; font-weight: 800; color: #fff; flex-shrink: 0; }
+    .district-name-lg { font-size: 1rem; font-weight: 700; color: #fff; }
+    .district-views-lg { font-size: 0.72rem; color: #3a86ff; background: #0a1a2a; padding: 3px 10px; border-radius: 10px; margin-left: auto; }
+
+    .district-detail-header { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid #2a2d3a; }
+    .back-btn { background: #2a2d3a; border: 1px solid #3a3d4a; color: #ccc; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; transition: all 0.2s; white-space: nowrap; }
+    .back-btn:hover { border-color: #3a86ff; color: #3a86ff; }
+    .district-detail-name { font-size: 1.2rem; font-weight: 700; color: #fff; }
+
+    .region-tile-grid-bengal { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+    .region-tile-bengal { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 10px; padding: 20px 16px; cursor: pointer; text-align: center; transition: transform 0.2s, border-color 0.2s; }
+    .region-tile-bengal:hover { transform: translateY(-3px); border-color: #3a86ff; }
+    .region-tile-icon  { font-size: 2.2rem; margin-bottom: 10px; }
+    .region-tile-name  { font-size: 0.9rem; font-weight: 700; color: #fff; margin-bottom: 8px; line-height: 1.4; }
+    .region-dist-codes { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; margin-bottom: 8px; }
+    .region-dist-badge { font-size: 0.58rem; font-weight: 800; color: #fff; padding: 2px 4px; border-radius: 3px; }
+    .region-tile-stats { font-size: 0.72rem; color: #666; }
+
+    /* ── Responsive & PWA ───────────────────────────────────────────────────── */
+    html { -webkit-text-size-adjust: 100%; }
+
+    .ch-view-toggle { display: flex; gap: 8px; margin-bottom: 16px; }
+    .ch-view-btn { background: #2a2d3a; border: 1px solid #3a3d4a; color: #888; padding: 6px 16px; border-radius: 6px; cursor: pointer; font-size: 0.82rem; transition: all 0.2s; }
+    .ch-view-btn.active { background: #0a1a2a; border-color: #3a86ff; color: #3a86ff; }
+    .ch-view-btn:hover:not(.active) { color: #ccc; }
+    .channel-card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
+    .channel-card { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 10px; overflow: hidden; cursor: pointer; transition: transform 0.2s, border-color 0.2s; }
+    .channel-card:hover { transform: translateY(-3px); border-color: #3a86ff; }
+    .channel-card-thumb { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; }
+    .channel-card-info { padding: 10px 12px; }
+    .channel-card-name { font-size: 0.85rem; font-weight: 700; color: #fff; margin-bottom: 5px; }
+    .channel-card-views { font-size: 0.78rem; color: #3a86ff; font-weight: 600; }
+    .channel-card-count { font-size: 0.68rem; color: #666; margin-top: 3px; }
+    .ch-detail-header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #2a2d3a; }
+
+    /* Tab bar always scrollable — prevents overflow on any screen size */
+    .tabbar { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .tabbar::-webkit-scrollbar { display: none; }
+
+    @media (max-width: 768px) {
+      nav { padding: 0 12px; gap: 10px; }
+      .nav-region { font-size: 0.85rem; }
+      .tab-btn { padding: 12px 12px; font-size: 0.82rem; }
+      .toolbar-wrap { padding: 8px 12px; gap: 10px; }
+      .toolbar-label { font-size: 0.63rem; }
+      .toolbar-select { font-size: 0.8rem; padding: 5px 26px 5px 9px; }
+      .toolbar-search { width: 140px; }
+      .toolbar-search:focus { width: 170px; }
+      .toolbar-input { width: 80px; }
+      .tab-panel  { padding: 16px 12px; }
+      .next-thumb { width: 130px; }
+      .district-tile-grid      { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; }
+      .region-tile-grid-bengal { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+      /* Close button above modal on mobile — avoids YouTube controls overlap */
+      .modal-wrapper { max-width: 100%; }
+      .modal-overlay { align-items: flex-start; padding: 56px 12px 12px; }
+    }
+
+    @media (max-width: 600px) {
+      .video-grid { grid-template-columns: 1fr; gap: 12px; }
+      .live-grid  { grid-template-columns: 1fr; gap: 12px; }
+      .tab-panel  { padding: 12px 10px; }
+      /* Larger text on single-column mobile layout */
+      .card-channel { font-size: 0.78rem; }
+      .card-title   { font-size: 0.92rem; }
+      .card-views   { font-size: 0.8rem; }
+      .card-meta    { font-size: 0.8rem; }
+      .toolbar-search { flex: 0 0 100%; width: 100%; max-width: none; box-sizing: border-box; }
+      .show-more-btn { padding: 8px 20px; }
+      .district-tile-grid { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; }
+    }
+
+    /* Mobile landscape */
+    @media (orientation: landscape) and (max-height: 600px) {
+      .modal-overlay { justify-content: flex-start; align-items: center; padding: 6px; }
+      .modal-box     { max-width: 67vw; margin-left: 4px; }
+      .modal-wrapper { max-width: 67vw; }
+    }
+
+    @supports (padding: env(safe-area-inset-bottom)) {
+      nav  { padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
+      body { padding-bottom: env(safe-area-inset-bottom); }
+    }
+
+    @media (min-width: 1100px) {
+      .modal-overlay { justify-content: center; padding-left: 0; }
+      .modal-wrapper { max-width: min(1200px, 79vw); }
+    }
+  </style>
+  <link rel="stylesheet" href="assets/features.css">
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="index.html">🔵 News Portal</a>
+  <span class="nav-sep">/</span>
+  <select class="nav-cat-select" onchange="if(this.value)window.location=this.value" style="background:#2a2d3a;border:1px solid #3a3d4a;color:#e0e0e0;padding:4px 10px;border-radius:6px;font-size:0.85rem;cursor:pointer;outline:none;">
+    <option value="">🗣️ Bengali News</option>
+    <option value="national.html">📰 National News</option>
+    <option value="world.html">🌍 World News</option>
+    <option value="opinion.html">🎙️ Opinion</option>
+    <option value="neighbour.html">🌏 Neighbour News</option>
+    <option value="india_watch.html">🇮🇳 India Watch</option>
+  </select>
+  <a class="nav-subscribe" href="https://www.youtube.com/@YOUR_CHANNEL" target="_blank" id="navSubBtn" style="display:none">▶ Subscribe</a>
+</nav>
+
+<div class="tabbar">
+  <button class="tab-btn" id="btn-top"       onclick="switchTab('top')">📰 Top News</button>
+  <button class="tab-btn" id="btn-long"  onclick="switchTab('long')">🎬 Long videos (3m+)</button>
+  <button class="tab-btn" id="btn-short" onclick="switchTab('short')">⚡ Shorts (&lt; 3m)</button>
+  <button class="tab-btn" id="btn-topics" onclick="switchTab('topics')">🏷️ Topics</button>
+  <button class="tab-btn" id="btn-opinion"   onclick="switchTab('opinion')">💬 Opinion</button>
+  <button class="tab-btn" id="btn-regions"   onclick="switchTab('regions')">🌐 By Region</button>
+  <button class="tab-btn" id="btn-districts" onclick="switchTab('districts')">🗺️ By District</button>
+  <button class="tab-btn" id="btn-live"      onclick="switchTab('live')">🔴 Live</button>
+  <button class="tab-btn" id="btn-channels"  onclick="switchTab('channels')">📺 By Channel</button>
+</div>
+
+<div class="toolbar-wrap" id="toolbarWrap">
+  <div class="toolbar-group">
+    <span class="toolbar-label">Time</span>
+    <select class="toolbar-select" id="filterSelect" onchange="setFilter(this.value)">
+      <option value="today">Today</option>
+      <option value="tonight">Tonight</option>
+      <option value="lastnight">Last Night</option>
+      <option value="24h">24 hours</option>
+      <option value="5h">5 hours</option>
+      <option value="3h">3 hours</option>
+      <option value="1h">1 hour</option>
+    </select>
+  </div>
+
+  <div class="toolbar-group">
+    <span class="toolbar-label">Sort</span>
+    <select class="toolbar-select" id="sortSelect" onchange="setSort(this.value)">
+      <option value="views">👁 Views</option>
+      <option value="velocity">⚡ Velocity</option>
+      <option value="normalized">📊 Trending</option>
+      <option value="newest">🕐 Newest</option>
+      <option value="oldest">🕰 Oldest</option>
+      <option value="outlier">🔥 Outlier</option>
+    </select>
+  </div>
+
+  <div class="toolbar-group">
+    <span class="toolbar-label">Min Views</span>
+    <select class="toolbar-select" id="viewsSelect" onchange="setMinViews(this.value)">
+      <option value="auto">Auto</option>
+      <option value="0">Any</option>
+      <option value="1000">1K+</option>
+      <option value="5000">5K+</option>
+      <option value="10000">10K+</option>
+      <option value="25000">25K+</option>
+      <option value="50000">50K+</option>
+      <option value="100000">100K+</option>
+      <option value="500000">500K+</option>
+      <option value="custom">Custom…</option>
+    </select>
+    <input type="number" id="customViewsInput" class="toolbar-input"
+           placeholder="e.g. 75000" min="0" step="1000"
+           oninput="applyCustomViews(this.value)" style="display:none">
+  </div>
+
+  <div class="toolbar-group">
+    <span class="toolbar-label">Duration</span>
+    <select class="toolbar-select" id="durationSelect" onchange="setDuration(this.value)">
+      <option value="all">All</option>
+      <option value="upto60">Long vids (3–60 min)</option>
+      <option value="upto60any">Up to 1 hr (incl. shorts)</option>
+      <option value="upto3">Short vids (≤ 3 min)</option>
+      <option value="over3">Over 3 min</option>
+      <option value="3to15">3–15 min</option>
+      <option value="15to30">15–30 min</option>
+      <option value="upto30">Up to 30 min</option>
+      <option value="long">1 hr+</option>
+    </select>
+  </div>
+
+  <input type="search" id="searchInput" class="toolbar-search" placeholder="Search title or channel…"
+         oninput="setSearch(this.value)">
+  <div class="exclude-group" id="excludeGroup">
+    <input type="checkbox" id="excludeToggle" onchange="setExcludeEnabled(this.checked)">
+    <label for="excludeToggle">Exclude</label>
+    <input type="text" id="excludeInput" class="exclude-input" value="headline"
+           oninput="setExcludeTerm(this.value)">
+  </div>
+  <div class="export-dropdown">
+    <button class="export-btn" onclick="toggleExportMenu(event,'meta')">Metadata &#9662;</button>
+    <div class="export-menu" id="exportMenu-meta">
+      <button onclick="copyMetadata()">Copy to Clipboard</button>
+      <button onclick="downloadTxt()">Download</button>
+    </div>
+  </div>
+  <div class="export-dropdown">
+    <button class="export-btn" onclick="toggleExportMenu(event,'urls')">URLs &#9662;</button>
+    <div class="export-menu" id="exportMenu-urls">
+      <button onclick="copyUrls()">Copy to Clipboard</button>
+      <button onclick="downloadUrls()">Download</button>
+    </div>
+  </div>
+  <span id="metaInfo" style="display:none"></span>
+</div>
+
+<div class="tab-panel" id="panel-long"></div>
+<div class="tab-panel" id="panel-short"></div>
+<div class="tab-panel" id="panel-topics"></div>
+<div class="tab-panel" id="panel-top"></div>
+<div class="tab-panel" id="panel-opinion"></div>
+<div class="tab-panel" id="panel-districts"></div>
+<div class="tab-panel" id="panel-regions"></div>
+<div class="tab-panel" id="panel-live"></div>
+<div class="tab-panel" id="panel-channels"></div>
+
+<div class="modal-overlay" id="playerModal" onclick="onModalClick(event)">
+  <div class="modal-wrapper">
+    <button class="modal-close" onclick="closePlayer()">✕</button>
+    <div class="modal-box">
+      <div class="player-wrap">
+        <div id="ytPlayerDiv"></div>
+        <div class="next-overlay" id="nextOverlay">
+          <div class="next-label">Up Next from</div>
+          <div class="next-ch-name" id="nextChName"></div>
+          <img class="next-thumb" id="nextThumb" src="" alt="">
+          <div class="next-count">Playing in <span id="countNum">5</span>s</div>
+          <button class="next-cancel" onclick="cancelCountdown()">Cancel</button>
+        </div>
+      </div>
+      <div class="subscribe-bar">
+        <span class="video-credit" id="videoCredit"></span>
+        <p>Enjoying the content? Support our channel!</p>
+        <a class="sub-btn" href="#" target="_blank" id="modalSubBtn" style="display:none">▶ Subscribe on YouTube</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="data/geo-utils.js"></script>
+<script src="data/geo-districts.js"></script>
+<script src="assets/topics.js"></script>
+<script src="assets/features.js"></script>
+<script src="assets/shorts.js"></script>
+<script src="https://www.youtube.com/iframe_api"></script>
+
+<script>
+// ── CONFIG ────────────────────────────────────────────────────────────────────
+const MY_CHANNEL_URL    = '';
+const MY_CHANNEL_NAME   = '';
+const MY_CHANNEL_VIDEOS = [];
+
+// ── Filter & sort setup ───────────────────────────────────────────────────────
+
+// Today = 6am today → now  (feels like "today", not since midnight)
+// Last Night = yesterday 8pm → today 6am (covers the gap)
+const TAB_DEFAULTS      = { top: 'today', long: 'today', short: 'today', topics: 'today', opinion: 'today', live: '1h', channels: '24h', districts: '24h', regions: '24h' };
+const DURATION_DEFAULTS = { long: 'all', short: 'all', topics: 'all', top: 'upto60', opinion: 'upto60', live: 'all', channels: 'upto60', districts: 'upto60', regions: 'upto60' };
+const SORT_DEFAULTS     = { long: 'velocity', short: 'velocity', topics: 'views', top: 'velocity', opinion: 'views', live: 'views', channels: 'views', districts: 'views', regions: 'views' };
+
+// View thresholds — applied to all sorts including Newest/Oldest
+const THRESHOLDS = {
+  lastnight: 40000,
+  today:     25000,
+  tonight:   8000,
+  '1h':      3000,
+  '3h':      5000,
+  '5h':      10000,
+  '24h':     50000,
+};
+
+// ── State ─────────────────────────────────────────────────────────────────────
+const params       = new URLSearchParams(location.search);
+let currentTab      = params.get('tab')    || 'top';
+let currentFilter   = params.get('filter') || TAB_DEFAULTS[currentTab];
+let currentSort     = params.get('sort')   || SORT_DEFAULTS[currentTab];
+let currentMinViews = '0';
+let customMinViews  = 0;
+let currentDuration = DURATION_DEFAULTS[currentTab] || 'upto60';
+let channelView     = 'grid';
+let selectedChannel = null;
+let currentSearch   = '';
+let excludeEnabled  = false;
+let excludeTerm     = 'headline';
+let allData         = null;
+let ytPlayer       = null;
+let ytPlayerReady  = false;
+let pendingVideoId        = null;
+let currentVideoId        = null;
+let currentDistrictDetail = null;
+let currentBengalRegion   = null;
+let currentDistrictView   = localStorage.getItem('bengalDistrictView') || 'grid';
+let currentGroupSort      = 'median';
+let countdownTimer = null;
+
+// ── Time ranges ───────────────────────────────────────────────────────────────
+function getTimeRange(filter) {
+  const now = Date.now() / 1000;
+  const d   = new Date();
+
+  switch (filter) {
+    case 'lastnight': {
+      // Yesterday 8pm → today 6am
+      const today6am = new Date(d); today6am.setHours(6, 0, 0, 0);
+      const yest8pm  = new Date(today6am);
+      yest8pm.setDate(yest8pm.getDate() - 1); yest8pm.setHours(20, 0, 0, 0);
+      return [yest8pm.getTime() / 1000, today6am.getTime() / 1000];
+    }
+    case 'today': {
+      // 6am today → now  (not midnight — feels more natural)
+      const today6am = new Date(d); today6am.setHours(6, 0, 0, 0);
+      return [today6am.getTime() / 1000, now];
+    }
+    case 'tonight': {
+      // 6pm today → now
+      const pm6 = new Date(d); pm6.setHours(18, 0, 0, 0);
+      return [pm6.getTime() / 1000, now];
+    }
+    case '1h':  return [now - 3600,      now];
+    case '3h':  return [now - 3 * 3600,  now];
+    case '5h':  return [now - 5 * 3600,  now];
+    case '24h': return [now - 24 * 3600, now];
+    default:    return [now - 5 * 3600,  now];
+  }
+}
+
+function filterByRange(videos, filter) {
+  const [start, end] = getTimeRange(filter);
+  return videos.filter(v => v.timestamp >= start && v.timestamp <= end);
+}
+
+// ── Sorting ───────────────────────────────────────────────────────────────────
+// 1. Absolute Views — raw popularity
+// 2. Velocity      — views per hour since upload (rewards fast risers)
+// 3. Trending      — views/subscribers with time decay (viral relative to channel size)
+// 4. Newest        — chronological, no threshold
+
+function median(arr) {
+  if (!arr.length) return 1;
+  const s = [...arr].sort((a, b) => a - b);
+  const m = Math.floor(s.length / 2);
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2 || 1;
+}
+
+function sortedVideos(videos, filter, sort) {
+  const now = Date.now() / 1000;
+
+  switch (sort) {
+    case 'views':
+      return [...videos].sort((a, b) => b.view_count - a.view_count);
+
+    case 'velocity': {
+      return [...videos]
+        .map(v => {
+          const ageH = Math.max(0.25, (now - v.timestamp) / 3600);
+          return { ...v, _val: v.view_count / ageH };
+        })
+        .sort((a, b) => b._val - a._val);
+    }
+
+    case 'normalized': {
+      const useDecay = ['1h', '3h', '5h', 'tonight'].includes(filter);
+      return [...videos]
+        .map(v => {
+          if (!v.subscribers) return { ...v, _val: 0 };
+          const base  = v.view_count / v.subscribers;
+          const ageH  = Math.max(0.25, (now - v.timestamp) / 3600);
+          const decay = useDecay ? 1 / Math.sqrt(ageH) : 1;
+          return { ...v, _val: base * decay };
+        })
+        .filter(v => v._val > 0)
+        .sort((a, b) => b._val - a._val);
+    }
+
+    case 'outlier': {
+      const byChannel = {};
+      videos.forEach(v => {
+        if (!byChannel[v.channel_id]) byChannel[v.channel_id] = [];
+        byChannel[v.channel_id].push(v.view_count);
+      });
+      const channelMedian = {};
+      Object.entries(byChannel).forEach(([cid, views]) => {
+        channelMedian[cid] = median(views);
+      });
+      return [...videos]
+        .map(v => ({ ...v, _val: v.view_count / (channelMedian[v.channel_id] || 1) }))
+        .sort((a, b) => b._val - a._val);
+    }
+
+    case 'newest':
+      return [...videos].sort((a, b) => b.timestamp - a.timestamp);
+
+    case 'oldest':
+      return [...videos].sort((a, b) => a.timestamp - b.timestamp);
+
+    default:
+      return videos;
+  }
+}
+
+function getMinViewsNum(filter) {
+  if (currentMinViews === 'auto')   return THRESHOLDS[filter] || 5000;
+  if (currentMinViews === 'custom') return customMinViews || 0;
+  return parseInt(currentMinViews) || 0;
+}
+
+function matchesDuration(v) {
+  const d = v.duration || 0;
+  const split = HubFeatures.matchSplit(d, currentTab, currentDuration);
+  if (split !== null) return split;
+  switch (currentDuration) {
+    case 'upto60': return d > 180 && d < 3600;
+    case 'upto60any': return d < 3600;
+    case 'upto30': return d < 1800;
+    case 'upto3':  return d <= 180;
+    case 'over3':  return d > 180;
+    case '3to15':  return d >= 180  && d < 900;
+    case '15to30': return d >= 900  && d < 1800;
+    case 'long':   return d >= 3600;
+    default:       return true;
+  }
+}
+
+function getVideos(videos, filter, sort, n = Infinity) {
+  let pool = filterByRange(videos, filter)
+    .filter(v => v.live_broadcast !== 'live')
+    .filter(v => matchesDuration(v));
+
+  const withThreshold = pool.filter(v => v.view_count >= getMinViewsNum(filter));
+  pool = withThreshold.length > 0 ? withThreshold : pool;
+
+  return sortedVideos(pool, filter, sort).slice(0, n);
+}
+
+function getVideosPerChannel(videos, filter, sort, n = 10) {
+  const pool       = filterByRange(videos, filter)
+    .filter(v => v.live_broadcast !== 'live')
+    .filter(v => matchesDuration(v));
+  const byChannel  = {};
+  pool.forEach(v => {
+    (byChannel[v.channel_name] = byChannel[v.channel_name] || []).push(v);
+  });
+  const result = {};
+  Object.entries(byChannel).forEach(([name, vids]) => {
+    result[name] = sortedVideos(vids, filter, sort).slice(0, n);
+  });
+  return result;
+}
+
+// ── Formatters ────────────────────────────────────────────────────────────────
+function fmtViews(n) {
+  if (n >= 1e6) return `${(n / 1e6).toFixed(1)}M`;
+  if (n >= 1e3) return `${(n / 1e3).toFixed(1)}K`;
+  return String(n);
+}
+function medianViews(vids) {
+  if (!vids || !vids.length) return 0;
+  const s = [...vids].map(v => v.view_count).sort((a, b) => a - b);
+  const m = Math.floor(s.length / 2);
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+
+function medianViews(vids) {
+  if (!vids || !vids.length) return 0;
+  const sorted = [...vids].map(v => v.view_count).sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
+function fmtDuration(s) {
+  if (!s) return '';
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  if (h > 0) return `${h}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+  return `${m}:${String(sec).padStart(2,'0')}`;
+}
+
+function searchVideos(videos) {
+  let result = videos;
+  if (currentSearch) {
+    const q = currentSearch.toLowerCase();
+    result = result.filter(v =>
+      v.title.toLowerCase().includes(q) ||
+      v.channel_name.toLowerCase().includes(q)
+    );
+  }
+  if (excludeEnabled && excludeTerm) {
+    const x = excludeTerm.toLowerCase();
+    result = result.filter(v => !v.title.toLowerCase().includes(x));
+  }
+  return result;
+}
+
+function setSearch(val) {
+  currentSearch = val.trim();
+  renderAll();
+}
+
+function setExcludeEnabled(checked) {
+  excludeEnabled = checked;
+  document.getElementById('excludeGroup').classList.toggle('active', checked);
+  renderAll();
+}
+
+function setExcludeTerm(val) {
+  excludeTerm = val.trim();
+  if (excludeEnabled) renderAll();
+}
+
+function formatAgo(ts) {
+  const d = Math.floor(Date.now() / 1000 - ts);
+  if (d < 60)    return `${d}s ago`;
+  if (d < 3600)  return `${Math.floor(d / 60)}m ago`;
+  if (d < 86400) return `${Math.floor(d / 3600)}h ago`;
+  return `${Math.floor(d / 86400)}d ago`;
+}
+
+function filterLabel() {
+  const m = { lastnight:'Last Night', today:'Today', tonight:'Tonight', '1h':'1h', '3h':'3h', '5h':'5h', '24h':'24h' };
+  return m[currentFilter] || currentFilter;
+}
+
+// ── Card builder ──────────────────────────────────────────────────────────────
+function cardHtml(v, rank, isLive, hidden) {
+  const badge = isLive
+    ? `<span class="live-badge"><span class="live-dot"></span> LIVE</span>`
+    : rank ? `<span class="rank-badge">#${rank}</span>` : '';
+  const dur = !isLive && v.duration ? `<span class="duration-badge">${fmtDuration(v.duration)}</span>` : '';
+  const safe = v.title.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+  const safeCh = v.channel_name.replace(/'/g, "\\'");
+  return `
+    <div class="video-card${hidden ? ' hidden' : ''}" onclick="openPlayer('${v.video_id}','${safeCh}')">
+      <div class="thumb-wrap">
+        <img src="${v.thumbnail}" alt="" loading="lazy" onerror="this.src='https://i.ytimg.com/vi/${v.video_id}/mqdefault.jpg'">
+        ${badge}${dur}
+        <button class="newtab-btn" onclick="openInNewTab(event,'${v.video_id}','${safe}','${safeCh}')">↗</button>
+      </div>
+      <div class="card-body">
+        <div class="card-channel">${v.channel_name}</div>
+        <div class="card-title">${v.title}</div>
+        <div class="card-meta">
+          <span class="card-views">👁 ${fmtViews(v.view_count)}</span>
+          <span>${formatAgo(v.timestamp)}</span>
+        </div>
+      </div>
+    </div>`;
+}
+
+function emptyState(title, sub) {
+  return `<div class="empty-state"><h3>${title}</h3><p>${sub}</p></div>`;
+}
+
+// ── Render ────────────────────────────────────────────────────────────────────
+// ── Long videos / Shorts / Topics tabs (assets/features.js) ─────────────────────
+function featurePool() { return (allData.bengali || []); }
+function renderSplit(kind) {
+  const panel = document.getElementById('panel-' + kind);
+  if (!panel) return;
+  const list = searchVideos(getVideos(featurePool(), currentFilter, currentSort));
+  if (!list.length) {
+    panel.innerHTML = emptyState(kind === 'short' ? 'No shorts found' : 'No long videos found', currentSearch ? 'Try a different search.' : 'Try a wider time filter.');
+    return;
+  }
+  const label = kind === 'short' ? 'Shorts (under 3 min)' : 'Long videos (3 min and over)';
+  let body;
+  if (kind === 'short') {
+    body = HubFeatures.shortsGrid(list);
+  } else {
+    const cards = list.map((v, i) => cardHtml(v, i + 1, false, i >= 20)).join('');
+    const more = list.length > 20
+      ? `<div class="show-more-wrap" id="smLong"><button class="show-more-btn" onclick="showMore('longGrid','smLong',20)">${list.length - 20} more</button><button class="show-more-btn show-all-btn" onclick="showAll('longGrid','smLong')">Show all</button></div>` : '';
+    body = `<div class="video-grid" id="longGrid">${cards}</div>${more}`;
+  }
+  panel.innerHTML = `<p class="section-label">${list.length} ${label} · ${filterLabel()}</p>${body}`;
+}
+function renderTopicsTab() {
+  const panel = document.getElementById('panel-topics');
+  if (!panel) return;
+  HubFeatures.renderTopics(panel, featurePool(), currentFilter, filterLabel(), renderTopicsTab);
+}
+
+function renderAll() {
+  if (!allData) return;
+  renderSplit('long'); renderSplit('short'); renderTopicsTab();
+  renderTop();
+  renderOpinion();
+  renderLive();
+  renderChannels();
+  renderDistricts();
+  renderBengalRegions();
+}
+
+function renderTop() {
+  const panel = document.getElementById('panel-top');
+  const top   = searchVideos(getVideos(allData.bengali || [], currentFilter, currentSort));
+  if (!top.length) { panel.innerHTML = emptyState('No stories found', currentSearch ? 'Try a different search.' : 'Try a wider time filter.'); return; }
+  const cards = top.map((v, i) => cardHtml(v, i + 1, false, i >= 20)).join('');
+  const more  = top.length > 20
+    ? `<div class="show-more-wrap" id="smTop"><button class="show-more-btn" onclick="showMore('topGrid','smTop',20)">${top.length - 20} more stories</button><button class="show-more-btn show-all-btn" onclick="showAll('topGrid','smTop')">Show all</button></div>` : '';
+  panel.innerHTML = `<p class="section-label">Top ${top.length} stories · ${filterLabel()}</p><div class="video-grid" id="topGrid">${cards}</div>${more}`;
+}
+
+function renderOpinion() {
+  const panel   = document.getElementById('panel-opinion');
+  const opinion = searchVideos(getVideos(allData.opinion || [], currentFilter, currentSort));
+  if (!opinion.length) { panel.innerHTML = emptyState('No opinion videos found', currentSearch ? 'Try a different search.' : 'Try a wider filter.'); return; }
+  const cards = opinion.map((v, i) => cardHtml(v, i + 1, false, i >= 20)).join('');
+  const more  = opinion.length > 20
+    ? `<div class="show-more-wrap" id="smOp"><button class="show-more-btn" onclick="showMore('opinionGrid','smOp',20)">${opinion.length - 20} more</button><button class="show-more-btn show-all-btn" onclick="showAll('opinionGrid','smOp')">Show all</button></div>` : '';
+  panel.innerHTML = `<p class="section-label">Top ${opinion.length} opinion videos · ${filterLabel()}</p><div class="video-grid" id="opinionGrid">${cards}</div>${more}`;
+}
+
+function renderLive() {
+  const panel = document.getElementById('panel-live');
+  const all   = (allData.bengali || []).concat(allData.opinion || []);
+  let live = all.filter(v => v.live_broadcast === 'live');
+  live = live.filter(v => v.view_count >= getMinViewsNum(currentFilter));
+  live = live.filter(v => matchesDuration(v));
+  live = searchVideos(sortedVideos(live, currentFilter, currentSort));
+  if (!live.length) { panel.innerHTML = emptyState('No live streams right now', 'Check back soon.'); return; }
+  const cards = live.map((v, i) => cardHtml(v, i + 1, true, false)).join('');
+  panel.innerHTML = `<p class="section-label">${live.length} channel(s) currently live</p><div class="live-grid">${cards}</div>`;
+}
+
+function setChannelView(v) { if (v === 'list') selectedChannel = null; channelView = v; renderChannels(); }
+function setSelectedChannel(name) { selectedChannel = name; renderChannels(); }
+
+function renderChannels() {
+  const panel     = document.getElementById('panel-channels');
+  const byChannel = getVideosPerChannel(allData.bengali || [], currentFilter, currentSort);
+  if (!Object.keys(byChannel).length) { panel.innerHTML = emptyState('No channel data in this window', 'Try a wider filter.'); return; }
+
+  const toggle = `<div class="ch-view-toggle">
+    <button class="ch-view-btn ${channelView==='list'?'active':''}" onclick="setChannelView('list')">☰ List</button>
+    <button class="ch-view-btn ${channelView==='grid'?'active':''}" onclick="setChannelView('grid')">⊞ Channels</button>
+  </div>`;
+
+  if (channelView === 'grid') {
+    // All videos per channel (no 10-video cap) for accurate totals and full drill-down
+    const allByChannel = getVideosPerChannel(allData.bengali || [], currentFilter, currentSort, Infinity);
+    if (selectedChannel) {
+      const vids   = allByChannel[selectedChannel] || [];
+      const sorted = searchVideos(sortedVideos(vids, currentFilter, currentSort));
+      const cards  = sorted.map((v, i) => cardHtml(v, i + 1, false, i >= 20)).join('');
+      const more   = sorted.length > 20 ? `<div class="show-more-wrap" id="smChD"><button class="show-more-btn" onclick="showMore('chDetGrid','smChD',20)">${sorted.length - 20} more</button><button class="show-more-btn show-all-btn" onclick="showAll('chDetGrid','smChD')">Show all</button></div>` : '';
+      panel.innerHTML = toggle +
+        `<div class="ch-detail-header">
+          <button class="ch-view-btn" onclick="setSelectedChannel(null)">← Back</button>
+          <span style="font-size:1rem;font-weight:700;color:#fff">${selectedChannel}</span>
+          <span class="channel-count" style="margin-left:auto">${sorted.length} videos</span>
+        </div>
+        <div class="video-grid" id="chDetGrid">${cards}</div>${more}`;
+      return;
+    }
+    const stats = Object.entries(allByChannel)
+      .map(([name, vids]) => { const all=allByChannel[name]||vids; return { name, medViews: medianViews(all), count: all.length, thumb: all[0]?.thumbnail||'' }; })
+      .sort((a,b) => b.medViews - a.medViews);
+    const cards = stats.map(ch => {
+      const safe = ch.name.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+      return `<div class="channel-card" onclick="setSelectedChannel('${safe}')">
+        ${ch.thumb?`<img class="channel-card-thumb" src="${ch.thumb}" alt="">`:''}
+        <div class="channel-card-info">
+          <div class="channel-card-name">${ch.name}</div>
+          <div class="channel-card-views">📊 ${fmtViews(ch.medViews)} median</div>
+          <div class="channel-card-count">${ch.count} video${ch.count!==1?'s':''}</div>
+        </div>
+      </div>`;
+    }).join('');
+    panel.innerHTML = toggle + `<div class="channel-card-grid">${cards}</div>`;
+    return;
+  }
+
+  const allByChannelFull2 = getVideosPerChannel((allData.bengali||[]), currentFilter, currentSort, Infinity);
+  const rows = Object.entries(byChannel).map(([name,vids])=>[name,vids,medianViews(allByChannelFull2[name]||vids)]).sort((a,b)=>b[2]-a[2]).map(([name,vids]) => {
+    const filtered = searchVideos(vids);
+    if (!filtered.length) return '';
+    const gid = 'chg_' + name.replace(/[^a-z0-9]/gi,'_');
+    const mid = 'chm_' + name.replace(/[^a-z0-9]/gi,'_');
+    const INIT = 12;
+    const cards = filtered.map((v, i) => cardHtml(v, i + 1, false, i >= INIT)).join('');
+    const more = filtered.length > INIT ? `<div class="show-more-wrap" id="${mid}"><button class="show-more-btn" onclick="showMore('${gid}','${mid}')">${filtered.length - INIT} more</button></div>` : '';
+    return `<div class="channel-row">
+      <div class="channel-header">
+        <span class="channel-name">${name}</span>
+        <span class="channel-count">${filtered.length} videos</span>
+      </div>
+      <div class="video-grid" id="${gid}">${cards}</div>${more}
+    </div>`;
+  }).join('');
+  panel.innerHTML = toggle + (rows || emptyState('No results', 'Try a different search.'));
+}
+
+// ── Controls ──────────────────────────────────────────────────────────────────
+function switchTab(name, push = true) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(`panel-${name}`).classList.add('active');
+  document.getElementById(`btn-${name}`).classList.add('active');
+  currentTab = name;
+  currentDistrictDetail = null;
+  currentBengalRegion   = null;
+
+  if (push) {
+    currentFilter   = TAB_DEFAULTS[name];
+    currentSort     = SORT_DEFAULTS[name];
+    currentDuration = DURATION_DEFAULTS[name] || 'upto60';
+    renderAll();
+    updateUrl();
+  }
+
+  renderToolbar();
+}
+
+function setFilter(f) {
+  currentFilter = f;
+  renderToolbar();
+  renderAll();
+  updateUrl();
+}
+
+function setSort(s) {
+  currentSort = s;
+  renderToolbar();
+  renderAll();
+  updateUrl();
+}
+
+function setMinViews(val) {
+  currentMinViews = val;
+  const inp = document.getElementById('customViewsInput');
+  inp.style.display = val === 'custom' ? 'inline-block' : 'none';
+  if (val !== 'custom') { renderAll(); updateUrl(); }
+}
+
+function applyCustomViews(val) {
+  customMinViews = parseInt(val) || 0;
+  renderAll();
+}
+
+function setDuration(val) {
+  currentDuration = val;
+  renderAll();
+  updateUrl();
+}
+
+function renderToolbar() {
+  document.getElementById('filterSelect').value   = currentFilter;
+  document.getElementById('sortSelect').value     = currentSort;
+  document.getElementById('viewsSelect').value    = currentMinViews;
+  document.getElementById('durationSelect').value = currentDuration;
+  HubFeatures.syncDuration(currentTab, currentDuration);
+  const inp = document.getElementById('customViewsInput');
+  inp.style.display = currentMinViews === 'custom' ? 'inline-block' : 'none';
+  if (currentMinViews === 'custom') inp.value = customMinViews || '';
+}
+
+function updateUrl() {
+  history.replaceState(null, '', `?tab=${currentTab}&filter=${currentFilter}&sort=${currentSort}`);
+}
+function closeAllExportMenus() {
+  document.querySelectorAll('.export-menu.open').forEach(m => m.classList.remove('open'));
+}
+function toggleExportMenu(e, which) {
+  e.stopPropagation();
+  const menu = document.getElementById('exportMenu-' + which);
+  const wasOpen = menu.classList.contains('open');
+  closeAllExportMenus();
+  if (!wasOpen) menu.classList.add('open');
+}
+document.addEventListener('click', closeAllExportMenus);
+function showExportToast(msg) {
+  let t = document.getElementById('exportToast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'exportToast';
+    t.className = 'export-toast';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._hideTimer);
+  t._hideTimer = setTimeout(() => t.classList.remove('show'), 1800);
+}
+async function copyToClipboard(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    showExportToast('Copied to clipboard');
+  } catch (e) {
+    showExportToast('Copy failed');
+  }
+}
+function copyMetadata() {
+  closeAllExportMenus();
+  const vids = gatherExportVideos();
+  if (!vids.length) { showExportToast('Nothing to copy'); return; }
+  copyToClipboard(buildMetadataRows(vids));
+}
+function copyUrls() {
+  closeAllExportMenus();
+  const vids = gatherExportVideos();
+  if (!vids.length) { showExportToast('Nothing to copy'); return; }
+  copyToClipboard(buildUrlsRows(vids));
+}
+
+function gatherExportVideos() {
+  if (currentTab === 'live') return [];
+  if (currentTab === 'districts' || currentTab === 'regions') {
+    const pool     = (allData.bengali||[]).concat(allData.opinion||[]);
+    const minViews = getMinViewsNum(currentFilter);
+    const videos   = filterByRange(pool, currentFilter)
+      .filter(v => v.live_broadcast !== 'live')
+      .filter(v => matchesDuration(v) && v.view_count >= minViews)
+      .filter(v => detectDistricts(v.title).length > 0);
+    const seen = new Set();
+    return videos
+      .filter(v => (seen.has(v.video_id) ? false : (seen.add(v.video_id), true)))
+      .sort((a, b) => b.view_count - a.view_count);
+  }
+  if (currentTab === 'long' || currentTab === 'short') return getVideos(featurePool(), currentFilter, currentSort, Infinity).filter(v => (currentTab === 'short') === (v.duration > 0 && v.duration < 180));
+  if (currentTab === 'top') return getVideos(allData.bengali || [], currentFilter, currentSort, Infinity);
+  if (currentTab === 'opinion') return getVideos(allData.opinion || [], currentFilter, currentSort, Infinity);
+  if (currentTab === 'channels') return getVideos(allData.bengali || [], currentFilter, currentSort, Infinity);
+  return [];
+}
+function buildMetadataRows(vids) {
+  return ['channel\ttitle\turl\tviews\tduration\tpublished_at', ...vids.map(v => [v.channel_name, v.title, `https://www.youtube.com/watch?v=${v.video_id}`, String(Math.round(v.view_count || 0)), v.duration || 0, new Date((v.timestamp || 0) * 1000).toISOString()].join('\t'))].join('\n');
+}
+function buildUrlsRows(vids) {
+  return vids.map(v => `https://www.youtube.com/watch?v=${v.video_id}`).join('\n');
+}
+function downloadTxt() {
+  closeAllExportMenus();
+  const vids = gatherExportVideos();
+  if (!vids.length) return;
+  const blob = new Blob([buildMetadataRows(vids)], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `bengali-${currentTab}-${currentFilter}.txt`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function downloadUrls() {
+  closeAllExportMenus();
+  const vids = gatherExportVideos();
+  if (!vids.length) return;
+  const blob = new Blob([buildUrlsRows(vids)], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `bengali-${currentTab}-${currentFilter}-urls.txt`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function showMore(gridId, wrapperId, step = 20) {
+  const hidden = [...document.querySelectorAll(`#${gridId} .video-card.hidden`)];
+  hidden.slice(0, step).forEach(c => c.classList.remove('hidden'));
+  const remaining = document.querySelectorAll(`#${gridId} .video-card.hidden`).length;
+  const wrapper = document.getElementById(wrapperId);
+  if (remaining <= 0) {
+    wrapper.style.display = 'none';
+  } else {
+    wrapper.querySelector('.show-more-btn').textContent = `${remaining} more stories`;
+  }
+}
+function showAll(gridId, wrapperId) {
+  document.querySelectorAll(`#${gridId} .video-card.hidden`).forEach(c => c.classList.remove('hidden'));
+  document.getElementById(wrapperId).style.display = 'none';
+}
+
+function showToast(msg, ms = 3500) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), ms);
+}
+
+// ── YouTube player ────────────────────────────────────────────────────────────
+function onYouTubeIframeAPIReady() {
+  ytPlayer = new YT.Player('ytPlayerDiv', {
+    height: '100%', width: '100%',
+    playerVars: { rel: 0, modestbranding: 1, playsinline: 1 },
+    events: {
+      onReady()        { ytPlayerReady = true; if (pendingVideoId) { ytPlayer.loadVideoById(pendingVideoId); pendingVideoId = null; } },
+      onStateChange(e) { if (e.data === YT.PlayerState.ENDED) startCountdown(); },
+      onError(e)       {
+        if (e.data === 101 || e.data === 150) {
+          closePlayer();
+          window.open(`https://www.youtube.com/watch?v=${currentVideoId}`, '_blank');
+        } else {
+          showToast('Video unavailable');
+        }
+      }
+    }
+  });
+}
+
+function openPlayer(videoId, channelName) {
+  currentVideoId = videoId;
+  const credit = document.getElementById('videoCredit');
+  if (credit) credit.textContent = channelName ? 'Source: ' + channelName : '';
+  document.getElementById('playerModal').classList.add('open');
+  document.body.style.overflow = 'hidden'; cancelCountdown();
+  if (ytPlayerReady) ytPlayer.loadVideoById(videoId); else pendingVideoId = videoId;
+}
+
+function closePlayer() {
+  document.getElementById('playerModal').classList.remove('open');
+  document.body.style.overflow = ''; cancelCountdown();
+  if (ytPlayerReady) ytPlayer.stopVideo();
+}
+function openInNewTab(e, vid, t, ch) { e.stopPropagation(); window.open('player.html?v=' + encodeURIComponent(vid) + '&t=' + encodeURIComponent(t) + '&c=' + encodeURIComponent(ch||''), '_blank'); }
+
+function onModalClick(e) { if (e.target === document.getElementById('playerModal')) closePlayer(); }
+
+function startCountdown() {
+  if (!MY_CHANNEL_VIDEOS.length) return;
+  const nextId = MY_CHANNEL_VIDEOS[Math.floor(Math.random() * MY_CHANNEL_VIDEOS.length)];
+  document.getElementById('nextThumb').src = `https://i.ytimg.com/vi/${nextId}/mqdefault.jpg`;
+  document.getElementById('nextChName').textContent = MY_CHANNEL_NAME || 'Our Channel';
+  document.getElementById('nextOverlay').classList.add('show');
+  let n = 5; document.getElementById('countNum').textContent = n;
+  countdownTimer = setInterval(() => {
+    n--; document.getElementById('countNum').textContent = n;
+    if (n <= 0) { clearInterval(countdownTimer); document.getElementById('nextOverlay').classList.remove('show'); ytPlayer.loadVideoById(nextId); }
+  }, 1000);
+}
+
+function cancelCountdown() {
+  clearInterval(countdownTimer); countdownTimer = null;
+  document.getElementById('nextOverlay').classList.remove('show');
+}
+
+const DISTRICTS_DB = DISTRICTS_RAW.map(d => ({
+  ...d,
+  color: DIST_REGION_COLORS[d.region],
+  engKw: d.kw.filter(k => !/[ঀ-৿]/.test(k)).map(k => ' ' + k.toLowerCase() + ' '),
+  bnKw:  d.kw.filter(k =>  /[ঀ-৿]/.test(k)).map(k => k)
+}));
+const DISTRICT_BY_NAME = {};
+DISTRICTS_DB.forEach(d => { DISTRICT_BY_NAME[d.name] = d; });
+
+function detectDistricts(title) {
+  const norm = bNormStr(title);
+  return DISTRICTS_DB.filter(d =>
+    d.engKw.some(k => norm.includes(k)) ||
+    d.bnKw.some(k => norm.includes(k))
+  ).map(d => d.name);
+}
+
+function buildDistrictMap(videos) {
+  const map = {};
+  for (const v of videos) {
+    for (const dn of detectDistricts(v.title)) {
+      const dObj = DISTRICT_BY_NAME[dn];
+      if (!dObj) continue;
+      if (!map[dn]) map[dn] = { district: dObj, videos: [], totalViews: 0 };
+      map[dn].videos.push(v);
+      map[dn].totalViews += v.view_count;
+    }
+  }
+  for (const e of Object.values(map)) e.videos.sort((a, b) => b.view_count - a.view_count);
+  return map;
+}
+
+function districtIcon(d, large = true) {
+  const cls = large ? 'district-map-icon' : 'district-map-icon-sm';
+  return `<div class="${cls}" style="background:${d.color}">${d.code}</div>`;
+}
+
+// ── BY DISTRICT RENDERING ─────────────────────────────────────────────────────
+function setDistrictView(mode) {
+  currentDistrictView = mode;
+  localStorage.setItem('bengalDistrictView', mode);
+  currentDistrictDetail = null;
+  renderDistricts();
+}
+
+function setGroupSort(mode) {
+  currentGroupSort = mode;
+  renderAll();
+}
+
+function groupSortToggle() {
+  return `<div class="view-toggle">
+    <button class="view-btn${currentGroupSort==='median'?' active':''}" onclick="setGroupSort('median')">📊 By Median</button>
+    <button class="view-btn${currentGroupSort==='count'?' active':''}" onclick="setGroupSort('count')">🔢 By Count</button>
+  </div>`;
+}
+
+function openDistrictDetail(name)  { currentDistrictDetail = name; renderDistricts(); }
+function closeDistrictDetail()     { currentDistrictDetail = null; renderDistricts(); }
+function openBengalRegion(name)    { currentBengalRegion   = name; renderBengalRegions(); }
+function closeBengalRegion()       { currentBengalRegion   = null; renderBengalRegions(); }
+
+function renderDistricts() {
+  if (!allData) return;
+  const panel     = document.getElementById('panel-districts');
+  const videosAll = filterByRange((allData.bengali||[]).concat(allData.opinion||[]), currentFilter).filter(v => v.live_broadcast !== 'live');
+  const minViews  = getMinViewsNum(currentFilter);
+  const videos    = videosAll.filter(v => matchesDuration(v) && v.view_count >= minViews);
+  const mapAll    = buildDistrictMap(videosAll);
+  const map       = buildDistrictMap(videos);
+  const sorted = Object.values(map).sort((a, b) => currentGroupSort === 'count'
+    ? b.videos.length - a.videos.length
+    : medianViews((mapAll[b.district.name] || b).videos) - medianViews((mapAll[a.district.name] || a).videos));
+
+  if (!sorted.length) { panel.innerHTML = emptyState('No district data', 'Try a wider time filter or lower the min views.'); return; }
+
+  if (currentDistrictDetail && map[currentDistrictDetail]) {
+    renderDistrictDetail(panel, map[currentDistrictDetail]);
+    return;
+  }
+
+  const toggle = `<div class="view-toggle">
+    <button class="view-btn${currentDistrictView==='list'?' active':''}" onclick="setDistrictView('list')">☰ List</button>
+    <button class="view-btn${currentDistrictView==='grid'?' active':''}" onclick="setDistrictView('grid')">⊞ Grid</button>
+  </div>${groupSortToggle()}`;
+
+  if (currentDistrictView === 'list') {
+    const rows = sorted.map(({ district, videos }) => {
+      const allVideos = mapAll[district.name]?.videos || videos;
+      const cards = videos.slice(0, 10).map((v, i) => cardHtml(v, i+1, false, false)).join('');
+      return `<div class="district-section">
+        <div class="district-list-header">
+          ${districtIcon(district, false)}
+          <span class="district-name-lg">${district.name}</span>
+          <span class="district-views-lg">${fmtViews(medianViews(allVideos))} median</span>
+        </div>
+        <div class="video-row">${cards}</div>
+      </div>`;
+    }).join('');
+    panel.innerHTML = `<p class="section-label">By District · ${filterLabel()}</p>${toggle}${rows}`;
+  } else {
+    const tiles = sorted.map(({ district, videos }) => {
+      const allVideos = mapAll[district.name]?.videos || videos;
+      const sn = district.name.replace(/'/g, "\\'");
+      return `<div class="district-tile" onclick="openDistrictDetail('${sn}')">
+        ${districtIcon(district, true)}
+        <div class="district-tile-name">${district.name}</div>
+        <div class="district-tile-stats">${fmtViews(medianViews(allVideos))} median · ${videos.length} video${videos.length!==1?'s':''}</div>
+      </div>`;
+    }).join('');
+    panel.innerHTML = `<p class="section-label">By District · ${filterLabel()}</p>${toggle}<div class="district-tile-grid">${tiles}</div>`;
+  }
+}
+
+function renderDistrictDetail(panel, { district, videos }) {
+  const cards = videos.map((v, i) => cardHtml(v, i+1, false, i>=10)).join('');
+  const more  = videos.length > 10
+    ? `<div class="show-more-wrap" id="smDist"><button class="show-more-btn" onclick="showMore('distGrid','smDist',10)">${videos.length-10} more videos</button><button class="show-more-btn show-all-btn" onclick="showAll('distGrid','smDist')">Show all</button></div>` : '';
+  panel.innerHTML = `
+    <div class="district-detail-header">
+      <button class="back-btn" onclick="closeDistrictDetail()">← Back</button>
+      ${districtIcon(district, false)}
+      <span class="district-detail-name">${district.name}</span>
+    </div>
+    <div class="video-grid" id="distGrid">${cards}</div>${more}`;
+}
+
+// ── BY REGION (BENGAL) ────────────────────────────────────────────────────────
+function renderBengalRegions() {
+  if (!allData) return;
+  const panel     = document.getElementById('panel-regions');
+  const videosAll = filterByRange((allData.bengali||[]).concat(allData.opinion||[]), currentFilter).filter(v => v.live_broadcast !== 'live');
+  const minViews  = getMinViewsNum(currentFilter);
+  const videos    = videosAll.filter(v => matchesDuration(v) && v.view_count >= minViews);
+  const dmapAll   = buildDistrictMap(videosAll);
+  const dmap      = buildDistrictMap(videos);
+
+  const regionData = BENGAL_REGIONS.map(r => {
+    const distEntries = r.districts
+      .map(dn => dmap[dn])
+      .filter(e => e && e.videos.length > 0)
+      .map(e => ({ ...e, allVideos: dmapAll[e.district.name]?.videos || e.videos }));
+    const allVideos = r.districts.flatMap(dn => dmapAll[dn]?.videos || []);
+    const count     = distEntries.reduce((s, e) => s + e.videos.length, 0);
+    return { ...r, distEntries, allVideos, count };
+  }).filter(r => r.distEntries.length > 0).sort((a, b) => currentGroupSort === 'count'
+    ? b.count - a.count
+    : medianViews(b.allVideos) - medianViews(a.allVideos));
+
+  if (!regionData.length) { panel.innerHTML = emptyState('No region data', 'Try a wider time filter or lower the min views.'); return; }
+
+  if (currentBengalRegion) {
+    const r = regionData.find(r => r.name === currentBengalRegion);
+    if (r) { renderBengalRegionDetail(panel, r); return; }
+  }
+
+  const tiles = regionData.map(r => {
+    const sn = r.name.replace(/'/g, "\\'");
+    const rc = DIST_REGION_COLORS[r.color];
+    const codes = r.distEntries.slice(0, 8).map(e =>
+      `<span class="region-dist-badge" style="background:${rc}">${e.district.code}</span>`
+    ).join('');
+    return `<div class="region-tile-bengal" onclick="openBengalRegion('${sn}')">
+      <div class="region-tile-icon">${r.icon}</div>
+      <div class="region-tile-name">${r.bn} · ${r.name}</div>
+      <div class="region-dist-codes">${codes}</div>
+      <div class="region-tile-stats">${fmtViews(medianViews(r.allVideos))} median · ${r.distEntries.length} districts · ${r.count} video${r.count!==1?'s':''}</div>
+    </div>`;
+  }).join('');
+
+  panel.innerHTML = `<p class="section-label">By Region · ${filterLabel()} · sorted by ${currentGroupSort === 'count' ? 'video count' : 'median views'}</p>${groupSortToggle()}<div class="region-tile-grid-bengal">${tiles}</div>`;
+}
+
+function renderBengalRegionDetail(panel, region) {
+  const sorted = [...region.distEntries].sort((a, b) => currentGroupSort === 'count'
+    ? b.videos.length - a.videos.length
+    : medianViews(b.allVideos) - medianViews(a.allVideos));
+  const rc     = DIST_REGION_COLORS[region.color];
+  const rows   = sorted.map(({ district, videos, allVideos }) => {
+    const cards = videos.map((v, i) => cardHtml(v, i+1, false, false)).join('');
+    return `<div class="district-section">
+      <div class="district-list-header">
+        ${districtIcon(district, false)}
+        <span class="district-name-lg">${district.name}</span>
+        <span class="district-views-lg">${fmtViews(medianViews(allVideos))} median</span>
+      </div>
+      <div class="video-row">${cards}</div>
+    </div>`;
+  }).join('');
+
+  panel.innerHTML = `
+    <div class="district-detail-header">
+      <button class="back-btn" onclick="closeBengalRegion()">← Back</button>
+      <span style="font-size:1.6rem;line-height:1">${region.icon}</span>
+      <span class="district-detail-name">${region.bn} · ${region.name}</span>
+      <span class="district-views-lg" style="margin-left:auto">${fmtViews(medianViews(region.allVideos||[]))} median</span>
+    </div>
+    ${rows}`;
+}
+
+// ── Boot ──────────────────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', async () => {
+  if (MY_CHANNEL_URL) {
+    ['navSubBtn','modalSubBtn'].forEach(id => {
+      const el = document.getElementById(id);
+      el.href = MY_CHANNEL_URL; el.style.display = 'flex';
+    });
+  }
+
+  switchTab(currentTab, false);
+  renderToolbar();
+
+  try {
+    const r = await fetch('data/videos.json');
+    allData  = await r.json();
+  } catch {
+    allData = { last_updated: null, bengali: [], opinion: [] };
+    showToast('Could not load data.');
+  }
+
+  const ts = allData.last_updated;
+  const bn = (allData.bengali  || []).length;
+  const op = (allData.opinion  || []).length;
+  document.getElementById('metaInfo').textContent =
+    `Refreshed: ${ts ? formatAgo(new Date(ts).getTime() / 1000) : 'never'} | ${bn} news · ${op} opinion`;
+
+  renderAll();
+  scheduleAutoRefresh();
+});
+
+async function scheduleAutoRefresh() {
+  setInterval(async () => {
+    try {
+      const r    = await fetch(`data/videos.json?t=${Date.now()}`);
+      const data = await r.json();
+      if (data.last_updated !== allData?.last_updated) {
+        allData = data;
+        renderAll();
+        showToast('News updated');
+      }
+    } catch {}
+  }, 30 * 60 * 1000);
+}
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>

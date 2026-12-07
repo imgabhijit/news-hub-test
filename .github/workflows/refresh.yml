@@ -1,0 +1,97 @@
+name: Refresh Videos
+
+# TEST REPO: triggered by GitHub Actions' own `schedule:` (no cron-job.org) and
+# manually from the Actions tab. Schedule = the production checkpoints
+# 02:00, 06:00, 09:00, 12:00, 15:00, 17:00, 19:00, 21:00, 23:00 IST, in UTC.
+# GitHub's scheduler is best-effort: runs can be late or skipped under load.
+#
+# Generated YouTube data is NEVER committed: it is carried between runs in the
+# Actions cache and published only inside the Pages deployment, so no copy
+# outlives the data window (YouTube API Developer Policies III.E.4).
+on:
+  schedule:
+    - cron: '30 20,0,3,6,9,11,13,15,17 * * *'
+  workflow_dispatch:        # manual "Run workflow" button
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One refresh at a time, in order; never cancel a running one.
+concurrency:
+  group: refresh-and-deploy
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: pip install google-api-python-client python-dotenv
+
+      # Newest saved state from the previous run. On a cache miss (first run,
+      # or the cache was evicted) fetch.py starts from empty files, as its
+      # loaders already return {} when a file is missing.
+      - name: Restore generated data
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/videos.json
+            data/channels_meta.json
+            data/video_id_cache.json
+            data/periodic_state.json
+          key: newshub-data-${{ github.run_id }}
+          restore-keys: |
+            newshub-data-
+
+      - name: Run fetcher
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: python scripts/fetch.py
+
+      - name: Save generated data
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            data/videos.json
+            data/channels_meta.json
+            data/video_id_cache.json
+            data/periodic_state.json
+          key: newshub-data-${{ github.run_id }}
+
+      # Publish only what the site needs. The run's internal state
+      # (channels_meta.json, video_id_cache.json, periodic_state.json) is not
+      # read by any page and is not published.
+      - name: Build site folder
+        run: |
+          mkdir -p _site
+          rsync -a ./ _site/ \
+            --exclude '.git' --exclude '.github' --exclude '_site' \
+            --exclude 'scripts' --exclude 'docs' --exclude '__pycache__' \
+            --exclude '.env' --exclude 'requirements.txt' \
+            --exclude 'data/video_id_cache.json' --exclude 'data/periodic_state.json' \
+            --exclude 'data/channels_meta.json'
+          test -s _site/data/videos.json
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v4
