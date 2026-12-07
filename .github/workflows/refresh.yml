@@ -24,11 +24,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Job 1: fetch, save state, build and upload the site package.
   refresh:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
 
     steps:
       - name: Checkout repo
@@ -92,6 +90,17 @@ jobs:
         with:
           path: _site
 
+  # Job 2: publish the package. A separate job (GitHub's documented layout):
+  # deploying in the same job as the upload failed with "No artifacts named
+  # github-pages" because the upload wasn't listed yet a second later.
+  deploy:
+    needs: refresh
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+
+    steps:
       - name: Deploy to GitHub Pages
         id: deploy
         uses: actions/deploy-pages@v5
